@@ -1,0 +1,10 @@
+﻿repo_url: https://superuser200.github.io/gamebooster-fdroid/repo
+repo_name: Game Booster Repo
+repo_description: Game Booster app for Android
+sdk_path: C:/Users/david/Android/sdk
+apksigner: C:/Users/david/Android/sdk/build-tools/34.0.0/apksigner.bat
+keystore: keystore/keystore.p12
+keystorepass: fVZagkhv5lJyw4zcLbpm
+keypass: fVZagkhv5lJyw4zcLbpm
+repo_keyalias: fdroidrepo
+keydname: CN=fdroidrepo

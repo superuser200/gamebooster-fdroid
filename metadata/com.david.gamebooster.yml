@@ -1,0 +1,13 @@
+Categories:
+  - Games
+License: MIT
+AutoName: Game Booster
+Summary: Frees RAM and speeds up your games
+Description: |
+  A simple, open game booster. Close background apps to free up RAM,
+  turn off animations, keep the screen awake and optionally max the
+  brightness. Flip the switch on to boost and off to restore everything.
+  Nothing is overclocked and the phone is never pushed harder than normal.
+AuthorName: David
+CurrentVersion: 1.0
+CurrentVersionCode: 1

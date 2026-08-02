@@ -1,0 +1,7 @@
+keystore/
+tmp/
+build/
+archive/
+srclibs/
+repo/status/
+*.tmp
