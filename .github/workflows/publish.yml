@@ -1,0 +1,71 @@
+name: Publish F-Droid repo
+
+on:
+  push:
+    branches: [master]
+    paths: ['apks/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      FDROID_KEY_STORE_PASS: ${{ secrets.FDROID_KEY_STORE_PASS }}
+      FDROID_KEY_PASS: ${{ secrets.FDROID_KEY_PASS }}
+      GIT_PYTHON_GIT_EXECUTABLE: /usr/bin/git
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install fdroidserver
+        run: pip install fdroidserver
+
+      - name: Recreate repo signing keystore from secret
+        env:
+          KEYSTORE_B64: ${{ secrets.FDROID_REPO_KEYSTORE_B64 }}
+        run: |
+          mkdir -p keystore
+          echo "$KEYSTORE_B64" | base64 -d > keystore/keystore.p12
+          chmod 600 keystore/keystore.p12
+          keytool -list -keystore keystore/keystore.p12 -storepass "$FDROID_KEY_STORE_PASS" >/dev/null && echo "keystore OK"
+
+      - name: Write CI config (not committed)
+        run: |
+          cat > config.yml <<'EOF'
+          repo_url: https://superuser200.github.io/gamebooster-fdroid/repo
+          repo_name: Game Booster Repo
+          repo_description: Game Booster app for Android
+          sdk_path: /usr/local/lib/android/sdk
+          keystore: keystore/keystore.p12
+          repo_keyalias: fdroidrepo
+          keydname: CN=fdroidrepo
+          EOF
+
+      - name: Move new APKs into repo
+        run: |
+          shopt -s nullglob
+          for apk in apks/*.apk; do
+            echo "adding $apk"
+            cp "$apk" repo/
+          done
+
+      - name: Regenerate F-Droid index
+        run: fdroid update --rename-apks -v
+
+      - name: Commit and push
+        run: |
+          git config user.name "superuser200"
+          git config user.email "superuser200@users.noreply.github.com"
+          git add repo/ metadata/
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "Auto-update F-Droid repo [skip ci]"
+            git push
+          fi

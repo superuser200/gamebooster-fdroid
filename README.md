@@ -12,9 +12,9 @@ Your app is packaged in a ready-to-host F-Droid repo (folder: `repo/`).
 4. Go to the repo → **Settings** → **Pages** → under *Build and deployment*,
    choose **Deploy from a branch**, branch `main`, folder `/ (root)` → **Save**.
 5. Wait ~1 minute, then your repo URL is:
-   `https://YOURNAME.github.io/gamebooster-fdroid/repo`
+   `https://superuser200.github.io/gamebooster-fdroid/repo`
 
-> **Important:** replace `YOURNAME` with your real GitHub username. If your
+> **Important:** replace `superuser200` with your real GitHub username. If your
 > username or repo name differs, open `config.yml` and set `repo_url` to the
 > real URL ending in `/repo`, then re-run `update-repo.bat`.
 
@@ -24,16 +24,31 @@ Your app is packaged in a ready-to-host F-Droid repo (folder: `repo/`).
    the **F-Droid APK** (allow *Install unknown apps* for your browser once).
 2. Open the F-Droid app → tap the gear / **Settings** icon (top right).
 3. Tap **Repositories** → the **+** button → paste:
-   `https://YOURNAME.github.io/gamebooster-fdroid/repo`
+   `https://superuser200.github.io/gamebooster-fdroid/repo`
 4. Go back. Tap **Search** and type **Game Booster**.
 5. Tap **Install**. Done — no USB needed.
 
 ## 3. Publishing an app update later
 
-1. Edit the app code.
-2. Run `update-repo.bat` (rebuilds, re-signs and regenerates the repo index).
-3. Re-upload the `repo/` folder contents to GitHub (replace files).
-   That's it — the phone's F-Droid app will offer the update automatically.
+The repo is set up for **automatic publishing** via GitHub Actions.
+
+1. Edit the app code and build a new release APK
+   (`GameBooster\app\release\app-release.apk`).
+2. Copy the APK into the `apks/` folder of this repo, then commit and push:
+
+   ```
+   copy "GameBooster\app\release\app-release.apk" apks\
+   git add apks\
+   git commit -m "Publish new version"
+   git push
+   ```
+
+3. The `publish.yml` workflow automatically adds the APK to the repo,
+   regenerates and signs the index, and pushes the update. The phone's
+   F-Droid app will then offer the update automatically.
+
+> Manual fallback: run `update-repo.bat`, then commit and push the
+> `repo/` and `metadata/` changes yourself.
 
 ## 4. Going on the official F-Droid.org later (optional)
 
