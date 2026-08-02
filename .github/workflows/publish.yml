@@ -37,12 +37,14 @@ jobs:
 
       - name: Write CI config (not committed)
         run: |
-          cat > config.yml <<'EOF'
+          cat > config.yml <<EOF
           repo_url: https://superuser200.github.io/gamebooster-fdroid/repo
           repo_name: Game Booster Repo
           repo_description: Game Booster app for Android
           sdk_path: /usr/local/lib/android/sdk
           keystore: keystore/keystore.p12
+          keystorepass: $FDROID_KEY_STORE_PASS
+          keypass: $FDROID_KEY_PASS
           repo_keyalias: fdroidrepo
           keydname: CN=fdroidrepo
           EOF
